@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductKind {
+  CURRENCY
+  MEMBERSHIP
+  SPECIAL
+  VOUCHER
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(CUSTOMER)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  key       String   @id
+  count     Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model Category {
+  id     String @id @default(cuid())
+  name   String @unique
+  active Boolean @default(true)
+  games  Game[]
+}
+
+model Game {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  initials    String
+  color       String
+  popular     Boolean   @default(false)
+  active      Boolean   @default(true)
+  unit        String
+  userIdLabel String    @default("User ID")
+  serverLabel String?
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  products    Product[]
+
+  @@index([categoryId])
+}
+
+model Product {
+  id     String      @id @default(cuid())
+  gameId String
+  name   String
+  kind   ProductKind
+  price  Int
+  active Boolean     @default(true)
+  game   Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, name])
+  @@index([gameId, active])
+}
