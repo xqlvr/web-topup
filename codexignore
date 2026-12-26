@@ -1,0 +1,29 @@
+# Dependensi
+node_modules/
+
+# Hasil build
+.next/
+dist/
+build/
+out/
+coverage/
+.turbo/
+
+# File besar / otomatis
+*.log
+*.map
+*.min.js
+*.min.css
+*.tsbuildinfo
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+public/images/
+*.zip
+
+# Rahasia dan database lokal
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
